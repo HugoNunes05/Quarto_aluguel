@@ -1,0 +1,9 @@
+package com.quarto.mode.infra.exception.quarto;
+
+public class QuartoNaoEncontrado extends RuntimeException{
+
+    public QuartoNaoEncontrado(String msg){
+        super(msg);
+    }
+
+}

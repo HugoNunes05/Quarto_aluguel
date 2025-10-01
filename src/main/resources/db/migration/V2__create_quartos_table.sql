@@ -1,0 +1,6 @@
+CREATE TABLE quartos(
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    numero INTEGER UNIQUE NOT NULL,
+    tipo VARCHAR(100) NOT NULL,
+    preco_diaria DECIMAL(10,2) NOT NULL
+);

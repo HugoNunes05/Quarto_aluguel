@@ -1,8 +1,6 @@
 package com.quarto.mode.presentation.controller;
 
-import com.quarto.mode.application.service.QuartoService;
 import com.quarto.mode.application.service.ReservaService;
-import com.quarto.mode.domain.dto.quarto.QuartoRequestDTO;
 import com.quarto.mode.domain.dto.reserva.ReservaRequestDTO;
 import com.quarto.mode.domain.dto.reserva.ReservaResponseDTO;
 import com.quarto.mode.domain.model.Quarto;

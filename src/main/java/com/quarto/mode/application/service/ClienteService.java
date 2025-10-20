@@ -67,7 +67,7 @@ public class ClienteService {
 
         var atualizado = clienteRepository.save(cliente);
 
-        return ClienteMapper.toResponseDTO(atualizado); 
+        return ClienteMapper.toResponseDTO(atualizado);
     }
 
     //Deletar

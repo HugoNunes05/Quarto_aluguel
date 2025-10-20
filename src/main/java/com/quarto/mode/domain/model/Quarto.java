@@ -7,8 +7,6 @@ import lombok.*;
 
 import java.math.BigDecimal;
 
-@NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
 @Entity
@@ -23,7 +21,7 @@ public class Quarto {
     @Column(unique = true)
     private Integer numero;
 
-    @NonNull
+    @NotBlank
     private String tipo;
 
     @NotNull

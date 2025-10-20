@@ -2,9 +2,7 @@ package com.quarto.mode.domain.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Future;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;

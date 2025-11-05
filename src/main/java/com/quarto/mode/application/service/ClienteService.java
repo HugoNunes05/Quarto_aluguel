@@ -70,7 +70,7 @@ public class ClienteService {
         Cliente cliente = clienteRepository.findById(id)
                 .orElseThrow(() -> {
                     log.warn("Cliente não encontrado pelo id={}", id);
-                    return new RuntimeException("Cliente Não encontrado com o ID: " + id);
+                    return new ClienteRecursoNaoEncontrado("Cliente Não encontrado com o ID: " + id);
                 });
 
         if (dados.nome() != null) {

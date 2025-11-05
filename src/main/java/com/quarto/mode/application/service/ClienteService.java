@@ -1,80 +1,103 @@
 package com.quarto.mode.application.service;
 
-import com.quarto.mode.domain.model.Cliente;
-import com.quarto.mode.domain.mapper.ClienteMapper;
-import com.quarto.mode.domain.repository.ClienteRepository;
 import com.quarto.mode.domain.dto.cliente.ClienteRequestDTO;
+import com.quarto.mode.domain.dto.cliente.ClienteRequestUpdateDTO;
 import com.quarto.mode.domain.dto.cliente.ClienteResponseDTO;
+import com.quarto.mode.domain.mapper.ClienteMapper;
+import com.quarto.mode.domain.model.Cliente;
+import com.quarto.mode.domain.repository.ClienteRepository;
 import com.quarto.mode.infra.exception.cliente.ClienteJaCadastradoException;
 import com.quarto.mode.infra.exception.cliente.ClienteRecursoNaoEncontrado;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
+@Slf4j
 @Service
 public class ClienteService {
 
-    @Autowired
-    private ClienteRepository clienteRepository;
+    private final ClienteRepository clienteRepository;
+    private final ClienteMapper clienteMapper;
 
-    //Cadastrar clientes
-    public ClienteResponseDTO cadastrarCliente(ClienteRequestDTO cliente){
-        if(clienteRepository.existsByEmail(cliente.email())){
+    public ClienteService(ClienteRepository clienteRepository, ClienteMapper clienteMapper) {
+        this.clienteRepository = clienteRepository;
+        this.clienteMapper = clienteMapper;
+    }
+
+    public ClienteResponseDTO cadastrarCliente(ClienteRequestDTO cliente) {
+        log.info("Iniciando cadastro de cliente com email={}", cliente.email());
+
+        if (clienteRepository.existsByEmail(cliente.email())) {
+            log.warn("Tentativa de cadastrar cliente já existente. Email={}", cliente.email());
             throw new ClienteJaCadastradoException("Cliente já está cadastrado no sistema");
         }
 
-        Cliente cl = ClienteMapper.toEntity(cliente); //converte o DTO para uma entidade para salvar no banco
-        Cliente salvo = clienteRepository.save(cl);
+        Cliente clienteEntity = clienteMapper.toEntity(cliente);
+        Cliente clienteSalvo = clienteRepository.save(clienteEntity);
+        log.info("Cliente cadastrado com sucesso. id={}", clienteSalvo.getId());
 
-        return ClienteMapper.toResponseDTO(salvo);
+        return clienteMapper.toResponseDTO(clienteSalvo);
     }
 
-    //Listar clientes
-    public List<ClienteResponseDTO> listarCliente(){
-        List<Cliente> clientes = clienteRepository.findAll();
-        return clientes.stream()
-                .map(ClienteMapper::toResponseDTO)
-                .collect(Collectors.toList()); //Quando retorna uma lista de Clientes
+    public Page<ClienteResponseDTO> listarCliente(Pageable pageable) {
+        log.info("Listando todos os clientes cadastrado");
+
+        Page<Cliente> clientes = clienteRepository.findAll(pageable);
+        log.info("Clientes listados: página {}, tamanho {}, total de elementos: {}",
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                clientes.getTotalElements());
+
+        return clientes.map(clienteMapper::toResponseDTO);
     }
 
-    //Buscar por ID
-    public ClienteResponseDTO buscarClienteId(Long id){
+    public ClienteResponseDTO buscarClienteId(Long id) {
+        log.info("Buscar cliente pelo id={}", id);
         var cliente = clienteRepository.findById(id)
-                .orElseThrow(() -> new ClienteRecursoNaoEncontrado("Não esxiste cliente com esse id"));
-        return ClienteMapper.toResponseDTO(cliente); //Quando retorna só um Cliente
+                .orElseThrow(() -> {
+                    log.warn("Cliente não encontrado com o id={}", id);
+                    return new ClienteRecursoNaoEncontrado("Não esxiste cliente com o id: " + id);
+                });
+        return clienteMapper.toResponseDTO(cliente);
     }
 
-    // Editar
     @Transactional
-    public ClienteResponseDTO editarCliente(Long id, ClienteRequestDTO dados) {
+    public ClienteResponseDTO editarCliente(Long id, ClienteRequestUpdateDTO dados) {
+        log.info("Editar cliente com id={}", id);
+
         Cliente cliente = clienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cliente Não encontrado com o ID: " + id));
+                .orElseThrow(() -> {
+                    log.warn("Cliente não encontrado pelo id={}", id);
+                    return new RuntimeException("Cliente Não encontrado com o ID: " + id);
+                });
 
         if (dados.nome() != null) {
             cliente.setNome(dados.nome());
         }
-
         if (dados.email() != null) {
             cliente.setEmail(dados.email());
         }
-
         if (dados.telefone() != null) {
             cliente.setTelefone(dados.telefone());
         }
 
-        var atualizado = clienteRepository.save(cliente);
+        var clienteAtualizado = clienteRepository.save(cliente);
+        log.info("Cliente atualizado com sucesso! id={}", clienteAtualizado.getId());
 
-        return ClienteMapper.toResponseDTO(atualizado);
+        return clienteMapper.toResponseDTO(clienteAtualizado);
     }
 
-    //Deletar
-    public void deletarCliente(Long id){
-        if (!clienteRepository.existsById(id)){
+    public void deletarCliente(Long id) {
+        log.info("Deletar cliente com o id={}", id);
+
+        if (!clienteRepository.existsById(id)) {
+            log.warn("Cliente inexistente com id={}", id);
             throw new ClienteRecursoNaoEncontrado("Cliente com id " + id + " não encontrado");
         }
+
         clienteRepository.deleteById(id);
+        log.info("Cliente deletado com sucesso. id={}", id);
     }
 }

@@ -1,34 +1,30 @@
 package com.quarto.mode.domain.mapper;
 
+import com.quarto.mode.domain.dto.reserva.ReservaRequestDTO;
+import com.quarto.mode.domain.dto.reserva.ReservaResponseDTO;
 import com.quarto.mode.domain.model.Cliente;
 import com.quarto.mode.domain.model.Quarto;
 import com.quarto.mode.domain.model.Reserva;
-import com.quarto.mode.domain.dto.reserva.ReservaRequestDTO;
-import com.quarto.mode.domain.dto.reserva.ReservaResponseDTO;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
-public class ReservaMapper {
+@Mapper(componentModel = "spring") //esse componenteModel é só pra poder usar o @Autowired?
+public interface ReservaMapper {
 
-    public static ReservaResponseDTO toResponseDTO(Reserva reserva){
-        return new ReservaResponseDTO(
-                reserva.getId(),
-                reserva.getCliente().getId(),
-                reserva.getCliente().getNome(),
-                reserva.getQuarto().getId(),
-                reserva.getQuarto().getNumero(),
-                reserva.getDataEntrada(),
-                reserva.getDataSaida(),
-                reserva.getValorTotal()
-        );
-    }
+    ClienteMapper INSTANCE = Mappers.getMapper(ClienteMapper.class);
 
-    public static Reserva toEntity(ReservaRequestDTO reservaRequestDTO, Cliente cliente, Quarto quarto){
-        Reserva reserva = new Reserva();
-        reserva.setCliente(cliente);
-        reserva.setQuarto(quarto);
-        reserva.setDataEntrada(reservaRequestDTO.dataEntrada());
-        reserva.setDataSaida(reservaRequestDTO.dataSaida());
-        return reserva;
+    @Mapping(target = "clienteId", source = "cliente.id")
+    @Mapping(target = "nomeCliente", source = "cliente.nome")
+    @Mapping(target = "quartoId", source = "quarto.id")
+    @Mapping(target = "numeroQuarto", source = "quarto.numero")
+    ReservaResponseDTO toResponseDTO(Reserva reserva);
 
-    }
+    @Mapping(target = "id", ignore = true)
+    Reserva toEntity(ReservaRequestDTO reservaRequestDTO);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "cliente", source = "cliente")
+    @Mapping(target = "quarto", source = "quarto")
+    Reserva toEntity(ReservaRequestDTO reservaRequestDTO, Quarto quarto, Cliente cliente);
 }

@@ -2,59 +2,77 @@ package com.quarto.mode.presentation.controller;
 
 import com.quarto.mode.application.service.QuartoService;
 import com.quarto.mode.domain.dto.quarto.QuartoRequestDTO;
+import com.quarto.mode.domain.dto.quarto.QuartoRequestUpdateDTO;
 import com.quarto.mode.domain.dto.quarto.QuartoResponseDTO;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/quartos")
 public class QuartoController {
 
-    @Autowired
-    QuartoService quartoService;
+    private final QuartoService quartoService;
 
-    //Cadastrar
+    public QuartoController(QuartoService quartoService) {
+        this.quartoService = quartoService;
+    }
+
     @PostMapping
-    public ResponseEntity<QuartoResponseDTO> cadastrar(@RequestBody @Valid QuartoRequestDTO quarto){
-        var body = quartoService.cadastrarQuarto(quarto);
+    public ResponseEntity<QuartoResponseDTO> cadastrar(@RequestBody @Valid QuartoRequestDTO quarto) {
+        log.info("Recebida a requisição de cadastro do quarto: {}", quarto);
 
-        return ResponseEntity.created(URI.create("/quartos/" + body.numero())).body(body);
+        var quartoCriado = quartoService.cadastrarQuarto(quarto);
+        log.info("Quarto cadastrado com sucesso, número: {}", quartoCriado.numero());
+
+        return ResponseEntity.created(URI.create("/quartos/" + quartoCriado.numero())).body(quartoCriado);
     }
 
     @GetMapping
-    //Listar
-    public ResponseEntity<List<QuartoResponseDTO>> listar(){
+    public ResponseEntity<Page<QuartoResponseDTO>> listar(Pageable pageable) {
+        log.info("Recebida a requisição para listar todos os quartos");
 
-        List<QuartoResponseDTO> quarto = quartoService.listarQuarto();
+        Page<QuartoResponseDTO> quartos = quartoService.listarQuarto(pageable);
+        log.info("Quartos listados: página {}, tamanho {}, total de elementos: {}",
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                quartos.getTotalElements());
 
-        return ResponseEntity.ok(quarto);
+        return ResponseEntity.ok(quartos);
     }
 
-    //Busca por ID
     @GetMapping("/{id}")
-    public ResponseEntity<QuartoResponseDTO> buscaPorId(@PathVariable Long id){
-        var quarto = quartoService.buscarId(id);
+    public ResponseEntity<QuartoResponseDTO> buscaPorId(@PathVariable Long id) {
+        log.info("Recebida a requisição para listar quarto pelo id:{}", id);
 
-        return ResponseEntity.ok(quarto);
+        var quartoProcurado = quartoService.buscarId(id);
+        log.info("Quarto encontrado com sucesso, número:{}", quartoProcurado.numero());
+
+        return ResponseEntity.ok(quartoProcurado);
     }
 
-    //Atualizar
     @PutMapping("/{id}")
-    public ResponseEntity<QuartoResponseDTO> atualizar(@PathVariable Long id, @RequestBody @Valid QuartoRequestDTO quarto){
-        var atualizado = quartoService.editarQuarto(id, quarto);
+    public ResponseEntity<QuartoResponseDTO> atualizar(@PathVariable Long id, @RequestBody @Valid QuartoRequestUpdateDTO quarto) {
+        log.info("Recebida a requisição para editar o quarto número:{} com os seguintes dados: {}", quarto.numero(), quarto);
 
-        return ResponseEntity.ok(atualizado);
+        var quartoAtualizado = quartoService.editarQuarto(id, quarto);
+        log.info("Quarto atualizado com sucesso número:{}", quartoAtualizado.numero());
+
+        return ResponseEntity.ok(quartoAtualizado);
     }
 
-    //Excluir
     @DeleteMapping("/{id}")
-    public void deletar(@PathVariable Long id){
+    public void deletar(@PathVariable Long id) {
+        log.info("Recebida a requisição para deletar quarto id:{}", id);
+
         quartoService.excluirQuarto(id);
+        log.info("Quarto deletado com sucesso id:{}", id);
     }
 
 }

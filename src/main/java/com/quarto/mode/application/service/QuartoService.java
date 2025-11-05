@@ -1,57 +1,76 @@
 package com.quarto.mode.application.service;
 
-import com.quarto.mode.domain.model.Quarto;
-import com.quarto.mode.domain.mapper.QuartoMapper;
-import com.quarto.mode.domain.repository.QuartoRepository;
 import com.quarto.mode.domain.dto.quarto.QuartoRequestDTO;
+import com.quarto.mode.domain.dto.quarto.QuartoRequestUpdateDTO;
 import com.quarto.mode.domain.dto.quarto.QuartoResponseDTO;
+import com.quarto.mode.domain.mapper.QuartoMapper;
+import com.quarto.mode.domain.model.Quarto;
+import com.quarto.mode.domain.repository.QuartoRepository;
 import com.quarto.mode.infra.exception.quarto.QuartoJaCadastradoException;
 import com.quarto.mode.infra.exception.quarto.QuartoNaoEncontrado;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
+@Slf4j
 @Service
 public class QuartoService {
 
-    @Autowired
-    QuartoRepository quartoRepository;
+    private final QuartoRepository quartoRepository;
+    private final QuartoMapper quartoMapper;
 
-    //Cadastrar
-    public QuartoResponseDTO cadastrarQuarto(QuartoRequestDTO quarto){
-        if(quartoRepository.existsByNumero(quarto.numero())){
+    public QuartoService(QuartoRepository quartoRepository, QuartoMapper quartoMapper) {
+        this.quartoRepository = quartoRepository;
+        this.quartoMapper = quartoMapper;
+    }
+
+    public QuartoResponseDTO cadastrarQuarto(QuartoRequestDTO quarto) {
+        log.info("Iniciando cadastro de cliente com numero={}", quarto.numero());
+
+        if (quartoRepository.existsByNumero(quarto.numero())) {
+            log.warn("Quarto existente com o número={}", quarto.numero());
             throw new QuartoJaCadastradoException("Quarto com numero " + quarto.numero() + " já existe!");
         }
 
-        Quarto qua = QuartoMapper.toEntity(quarto);
-        Quarto salvo = quartoRepository.save(qua);
+        Quarto quartoEntity = quartoMapper.toEntity(quarto);
+        Quarto quartoSalvo = quartoRepository.save(quartoEntity);
+        log.info("Quarto cadastrado com sucesso! numero={}", quarto.numero());
 
-        return QuartoMapper.toResponseDTO(salvo);
+        return quartoMapper.toResponseDTO(quartoSalvo);
     }
 
-    //Listar
-    public List<QuartoResponseDTO> listarQuarto(){
-        List<Quarto> quartos = quartoRepository.findAll();
-        return quartos.stream()
-                .map(QuartoMapper::toResponseDTO)
-                .collect(Collectors.toList());
+    public Page<QuartoResponseDTO> listarQuarto(Pageable pageable) {
+        log.info("Listando todos quarto cadastrado");
+
+        Page<Quarto> quartos = quartoRepository.findAll(pageable);
+        log.info("Quartos listados: página {}, tamanho {}, total de elementos: {}",
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                quartos.getTotalElements());
+
+        return quartos.map(quartoMapper::toResponseDTO);
     }
 
-    //Busca por id
-    public QuartoResponseDTO buscarId(Long id){
+    public QuartoResponseDTO buscarId(Long id) {
+        log.info("Busca de quarto com o id={}", id);
+
         var quarto = quartoRepository.findById(id)
-                .orElseThrow(() -> new QuartoNaoEncontrado("Quarto com id " + id + " não encontrado"));
-
-        return QuartoMapper.toResponseDTO(quarto);
-
+                .orElseThrow(() -> {
+                    log.warn("Quarto não encontrado com o id={}", id);
+                    return new QuartoNaoEncontrado("Quarto com id " + id + " não encontrado");
+                });
+        return quartoMapper.toResponseDTO(quarto);
     }
 
-    //Atualizar
-    public QuartoResponseDTO editarQuarto(Long id, QuartoRequestDTO dados) {
+    public QuartoResponseDTO editarQuarto(Long id, QuartoRequestUpdateDTO dados) {
+        log.info("Editar quarto com id={}", id);
+
         var quarto = quartoRepository.findById(id)
-                .orElseThrow(() -> new QuartoNaoEncontrado("ID " + id + " do quarto não encontrado!"));
+                .orElseThrow(() -> {
+                    log.warn("Quarto não encontrado com id={}", id);
+                    return new QuartoNaoEncontrado("ID " + id + " do quarto não encontrado!");
+                });
 
         if (dados.numero() != null) {
             quarto.setNumero(dados.numero());
@@ -65,15 +84,20 @@ public class QuartoService {
             quarto.setPrecoDiaria(dados.precoDiaria());
         }
 
-        var atualizado = quartoRepository.save(quarto);
+        var quartoAtualizado = quartoRepository.save(quarto);
+        log.info("Quarto salvo Com sucesso! id={}", quartoAtualizado);
 
-        return QuartoMapper.toResponseDTO(atualizado);
+        return quartoMapper.toResponseDTO(quartoAtualizado);
     }
 
-    //Excluir
-    public void excluirQuarto(Long id){
+    public void excluirQuarto(Long id) {
+        log.info("Deletar quarto id={}", id);
+
         var quarto = quartoRepository.findById(id)
-                .orElseThrow(() -> new QuartoNaoEncontrado("Quarto com id " + id + " não encontrado"));
+                .orElseThrow(() -> {
+                    log.warn("Quarto não encontrado. id={}", id);
+                    return new QuartoNaoEncontrado("Quarto com id " + id + " não encontrado");
+                });
         quartoRepository.delete(quarto);
     }
 }

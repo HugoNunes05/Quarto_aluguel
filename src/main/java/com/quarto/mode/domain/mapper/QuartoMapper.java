@@ -1,26 +1,20 @@
 package com.quarto.mode.domain.mapper;
 
-import com.quarto.mode.domain.model.Quarto;
 import com.quarto.mode.domain.dto.quarto.QuartoRequestDTO;
 import com.quarto.mode.domain.dto.quarto.QuartoResponseDTO;
+import com.quarto.mode.domain.model.Quarto;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
-public class QuartoMapper {
+@Mapper(componentModel = "spring")
+public interface QuartoMapper {
 
-    public static QuartoResponseDTO toResponseDTO(Quarto quarto){
-        return new QuartoResponseDTO(
-                quarto.getNumero(),
-                quarto.getTipo(),
-                quarto.getPrecoDiaria()
-        );
-    }
+    QuartoMapper INSTANCE = Mappers.getMapper(QuartoMapper.class);
 
-    public static Quarto toEntity(QuartoRequestDTO quartoRequestDTO){
-        return new Quarto(
-                null,
-                quartoRequestDTO.numero(),
-                quartoRequestDTO.tipo(),
-                quartoRequestDTO.precoDiaria()
-        );
-    }
+    QuartoResponseDTO toResponseDTO(Quarto quarto);
+
+    @Mapping(target = "id", ignore = true)
+    Quarto toEntity(QuartoRequestDTO quartoRequestDTO);
 
 }

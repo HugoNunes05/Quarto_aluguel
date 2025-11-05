@@ -3,25 +3,17 @@ package com.quarto.mode.domain.mapper;
 import com.quarto.mode.domain.dto.cliente.ClienteRequestDTO;
 import com.quarto.mode.domain.dto.cliente.ClienteResponseDTO;
 import com.quarto.mode.domain.model.Cliente;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
-public class ClienteMapper {
+@Mapper(componentModel = "spring")
+public interface ClienteMapper {
 
-    public static ClienteResponseDTO toResponseDTO(Cliente cliente){
-        return new ClienteResponseDTO(
-                cliente.getId(),
-                cliente.getNome(),
-                cliente.getEmail(),
-                cliente.getTelefone()
-        );
-    }
+    ClienteMapper INSTANCE = Mappers.getMapper(ClienteMapper.class);
 
-    public static Cliente toEntity(ClienteRequestDTO clienteRequestDTO){
-        return new Cliente(
-                null,
-                clienteRequestDTO.nome(),
-                clienteRequestDTO.email(),
-                clienteRequestDTO.telefone()
-        );
-    }
+    ClienteResponseDTO toResponseDTO(Cliente cliente);
 
+    @Mapping(target = "id", ignore = true)
+    Cliente toEntity(ClienteRequestDTO clienteRequestDTO);
 }

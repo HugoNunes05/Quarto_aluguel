@@ -5,4 +5,5 @@ public record ClienteResponseDTO(
         String nome,
         String email,
         String telefone
-) {}
+) {
+}

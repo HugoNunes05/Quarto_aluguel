@@ -1,7 +1,6 @@
 package com.quarto.mode.domain.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Future;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -24,10 +23,8 @@ public class Reserva {
     @ManyToOne
     private Quarto quarto;
 
-    @Future
     private LocalDate dataEntrada;
 
-    @Future(message = "A data de saída deve ser futura")
     private LocalDate dataSaida;
 
     private BigDecimal valorTotal;
@@ -41,53 +38,6 @@ public class Reserva {
         this.valorTotal = valorTotal;
     }
 
-    public Reserva() {}
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Cliente getCliente() {
-        return cliente;
-    }
-
-    public void setCliente(Cliente cliente) {
-        this.cliente = cliente;
-    }
-
-    public Quarto getQuarto() {
-        return quarto;
-    }
-
-    public void setQuarto(Quarto quarto) {
-        this.quarto = quarto;
-    }
-
-    public LocalDate getDataEntrada() {
-        return dataEntrada;
-    }
-
-    public void setDataEntrada(LocalDate dataEntrada) {
-        this.dataEntrada = dataEntrada;
-    }
-
-    public LocalDate getDataSaida() {
-        return dataSaida;
-    }
-
-    public void setDataSaida(LocalDate dataSaida) {
-        this.dataSaida = dataSaida;
-    }
-
-    public BigDecimal getValorTotal() {
-        return valorTotal;
-    }
-
-    public void setValorTotal(BigDecimal valorTotal) {
-        this.valorTotal = valorTotal;
+    public Reserva() {
     }
 }
